@@ -273,8 +273,8 @@ function derle(kaynak, yerlesik, eskiAdlar = new Set(), iz = {}) {
   const B = (b, c) => b.map(d => { const s = secKod(d.satir, c), k = D(d, c); return s + k; }).join('\n');
   function D(d, c) {
     const o = ['ifade', 'ata', 'artir', 'if', 'while', 'for', 'return'].includes(d.k) && olc(d.satir); let k = D0(d, c, o); if (N.size) k += d.k === 'ata' || d.k === 'kay' ? d.h.map(h => adlar(h, c)).join('') : d.k === 'artir' ? adlar(d.h, c) : ''; if (!o) return k;
-    let h = null; if (d.k === 'ata' || d.k === 'artir') h = izHedef(d.k === 'ata' ? d.h[0] : d.h, c); else if (d.k === 'ifade' && d.e.k === 'cagri' && d.e.f.k === 'oz' && DEGISTIREN.has(d.e.f.ad)) h = E(d.e.f.o, c);
-    return h ? `${k}_iz(${d.satir},${h});` : k;
+    let h = null, sahip = ''; { const q = d.k === 'ata' ? d.h[0] : d.k === 'artir' ? d.h : null; if (q?.k === 'oz') sahip = ',' + E(q.o, c); } if (d.k === 'ata' || d.k === 'artir') h = izHedef(d.k === 'ata' ? d.h[0] : d.h, c); else if (d.k === 'ifade' && d.e.k === 'cagri' && d.e.f.k === 'oz' && DEGISTIREN.has(d.e.f.ad)) h = E(d.e.f.o, c);
+    return h ? `${k}_iz(${d.satir},${h}${sahip});` : k;
   }
   const kosulIz = (s, c, o) => o ? `_izk(${o === true ? s.satir : o},${kosul(s, c)})` : kosul(s, c);
   function D0(d, c, o) {

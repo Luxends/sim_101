@@ -135,14 +135,16 @@ const enler = (ad, k) => (...a) => { const l = duz(a); if (!l.length) kiz(`${ad}
 /* bir satirin gecmisi: sayi cizgi, kosul isaret, liste son hali. Uzarsa seyreltilir. */
 const IZ = 480;
 class Iz {
-  constructor() { this.t = []; this.i = []; this.v = []; this.n = 0; this.adim = 1; this.tur = null; this.son = undefined; this.a = Infinity; this.b = -Infinity; this.t0 = null; this.t1 = 0; this.say = 0; this.k = []; this.kw = 1; }
+  constructor() { this.t = []; this.i = []; this.v = []; this.n = 0; this.adim = 1; this.tur = null; this.son = undefined; this.a = Infinity; this.b = -Infinity; this.t0 = null; this.t1 = 0; this.say = 0; this.k = []; this.kw = 1; this.p = null; this.kollar = null; this.adimNo = -1; this.sira = 0; this.renk = null; }
+  /* ayni satir bir adimda birkac kez calisiyorsa (cisimler uzerinde for) her biri ayri kol: sahibine, yoksa kacinci olduguna gore */
+  kol(anahtar, z, v) { const M = this.kollar ||= new Map(); let q = M.get(anahtar); if (!q) { if (M.size >= 8) return; M.set(anahtar, q = new Iz()); if (anahtar instanceof Obj) q.renk = anahtar; } q.koy(z, v); }
   /* kosul: esit sayida olcumluk kutular [baslangic, evet, toplam]; dolunca ikiser ikiser birlesir, sayim hep tam kalir */
   kosul(z, v) { const s = this.k.at(-1); if (v) this.say++; if (s && s[2] < this.kw) { s[1] += v; s[2]++; return; } if (this.k.length >= 256) { const y = []; for (let j = 0; j < 256; j += 2) { const [a, b] = [this.k[j], this.k[j + 1]]; y.push([a[0], a[1] + b[1], a[2] + b[2]]); } this.k = y; this.kw *= 2; } this.k.push([z, +v, 1]); }
   koy(z, v) {
     const n = this.n++; this.son = v; this.t0 ??= z; this.t1 = z; let x = v;
     if (typeof v === 'boolean') { this.tur = 'kosul'; this.kosul(z, v); return; }
     else { if (v instanceof Vec) { this.tur = 'vektor'; x = v.mag; } else if (typeof v === 'number') this.tur = 'sayi'; else { this.tur = Array.isArray(v) ? 'liste' : null; return; } if (!Number.isFinite(x)) return; if (x < this.a) this.a = x; if (x > this.b) this.b = x; if (n % this.adim) return; }
-    this.t.push(z); this.i.push(n); this.v.push(x); if (this.v.length >= IZ) { for (const k of ['t', 'i', 'v']) this[k] = this[k].filter((_, j) => j % 2 === 0); this.adim *= 2; }
+    this.t.push(z); this.i.push(n); this.v.push(x); if (v instanceof Vec) (this.p ||= []).push([v.x, v.y, v.z]); if (this.v.length >= IZ) { for (const k of this.p ? ['t', 'i', 'v', 'p'] : ['t', 'i', 'v']) this[k] = this[k].filter((_, j) => j % 2 === 0); this.adim *= 2; }
   }
 }
 /* tohumlu rastgele: on calistirma ile gercek calistirma ayni zarlari atar */
@@ -150,7 +152,12 @@ const zar = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 function kur(ayar = {}) {
   const R = Object.assign(Object.create(Y), { cisimler: [], grafikler: [], cikti: [], kaydiricilar: [], adim: 0, sonGrafik: null, dokunma: { x: 0, y: 0, down: false, get basılı() { return this.down; } }, basili: new Set(), basildi: new Set(), sahne: { range: 0, autoscale: true, title: '', background: null }, dilimBasi: 0, dilim: 10, bekciMs: 4000 });
   const simdi = () => performance.now(), zarim = zar(ayar.tohum ?? Math.random() * 2 ** 31 | 0), rast = () => R.sustur ? Math.random() : zarim(); R.izler = {}; R.sure = 0;
-  R._iz = (id, v) => { if (R.sustur) return; (R.izler[id] ??= new Iz()).koy(R.sure, v); }; R._izk = (id, v) => { R._iz(id, v); return v; };
+  const yollar = [];
+  const yolAc = (o, c) => { if (o.kollar?.has(c) || (o.kollar?.size || 0) >= 8) return; const q = new Iz(); q.renk = c; (o.kollar ||= new Map()).set(c, q); q.koy(R.sure, c._pos); yollar.push([c, q]); };
+  R._iz = (id, v, sahip) => {
+    if (R.sustur) return; const o = R.izler[id] ??= new Iz(); if (v instanceof Obj || (Array.isArray(v) && v[0] instanceof Obj)) { o.tur = 'cisim'; o.n++; for (const c of Array.isArray(v) ? v : [v]) if (c instanceof Obj) yolAc(o, c); return; }
+    o.koy(R.sure, v); if (!R.adimli || !(typeof v === 'number' || v instanceof Vec)) return; if (o.adimNo !== R.adim) { o.adimNo = R.adim; o.sira = 0; } else o.sira++; o.kol(sahip && typeof sahip === 'object' ? sahip : o.sira, R.sure, v);
+  }; R._izk = (id, v) => { R._iz(id, v); return v; };
   /* igneler: ayar.gor = [{e: [ad], x: ad?} | {f: [fonksiyon]}]; koddaki plot grafiklerinden once gelir */
   const renkler = R.renkler = {}; let rs = 0; const adSon = {}; R.gorT = null;
   for (const [i, p] of (ayar.gor || []).entries()) { const g = { an: 'igne' + i, igne: i, egriler: [], xAd: p.f ? 'x' : p.x || null, yAd: '', ad: '' }; for (const n of p.f || p.e) { renkler[n] ??= ayar.renk?.[n] ?? rs++; const e = new Egri(g, n, null, false); e.sira = renkler[n]; e.fonk = !!p.f; } R.grafikler.push(g); }
@@ -214,7 +221,7 @@ function kur(ayar = {}) {
     // eski Turkce adlar: calisir, onerilmez
     çarpışıyor: carp, basılı: a => R.basili.has(a), basıldı: a => R.basildi.has(a), dokunma: R.dokunma,
   });
-  delete B.dot2d; R.B = B; R.adimBitti = () => { R.adim++; R.basildi.clear(); for (const o of R.cisimler) if (o.trail) { const p = o._pos, s = o._iz.at(-1); if (!s || s.x !== p.x || s.y !== p.y || s.z !== p.z) { o._iz.push(new Vec(p.x, p.y, p.z)); if (o._iz.length > 6000) o._iz.splice(0, 1000); } } };
+  delete B.dot2d; R.B = B; R.adimBitti = () => { R.adim++; for (const [c, q] of yollar) q.koy(R.sure, c._pos); R.basildi.clear(); for (const o of R.cisimler) if (o.trail) { const p = o._pos, s = o._iz.at(-1); if (!s || s.x !== p.x || s.y !== p.y || s.z !== p.z) { o._iz.push(new Vec(p.x, p.y, p.z)); if (o._iz.length > 6000) o._iz.splice(0, 1000); } } };
   return R;
 }
 

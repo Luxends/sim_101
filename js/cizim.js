@@ -48,10 +48,11 @@ function grafik(h) {
   const ac = (a, b) => { if (b - a < 1e-12 * Math.max(1, Math.abs(a))) { const d = Math.abs(a) * .1 || 1; return [a - d, b + d]; } return [a, b]; }; [x0, x1] = ac(x0, x1); [y0, y1] = ac(y0, y1);
   const zaman = /^(t|n|step)$/.test(g.xAd || '') || E.every(e => e.fonk); if (!zaman) { const p = (x1 - x0) * .06; x0 -= p; x1 += p; } { const p = (y1 - y0) * .08; y0 -= p; y1 += p; }
   if (g.evet) { y0 = -.08; y1 = 1.08; } if (D.bak) [x0, x1, y0, y1] = D.bak;
+  if (g.esit && !D.bak) { const p = h.w - 64, q = h.h - 52, a = Math.max((x1 - x0) / p, (y1 - y0) / q), mx = (x0 + x1) / 2, my = (y0 + y1) / 2; x0 = mx - a * p / 2; x1 = mx + a * p / 2; y0 = my - a * q / 2; y1 = my + a * q / 2; }
   const ust = 28, alt = 24, sag = 16, yp = h.h - ust - alt, ya = guzel(y1 - y0, yp / 32); let sol = 24;
   const yT = []; if (g.evet) { yT.push([0, 'no'], [1, 'yes']); sol = 44; } else for (let i = Math.ceil(y0 / ya); i * ya <= y1; i++) { const m = bicim(i * ya, ya); yT.push([i * ya, m]); sol = Math.max(sol, cx.measureText(m).width + 16); }
-  const xp = h.w - sol - sag, xa = guzel(x1 - x0, xp / 72); if (yp < 20 || xp < 20) return;
-  const X = x => sol + (x - x0) / (x1 - x0) * xp, Y = y => ust + (y1 - y) / (y1 - y0) * yp; Object.assign(D, { x0, x1, y0, y1, sol, ust, xp, yp, X, Y });
+  const xp = h.w - sol - sag; if (yp < 20 || xp < 20) return;
+  const xa = guzel(x1 - x0, xp / 72); const X = x => sol + (x - x0) / (x1 - x0) * xp, Y = y => ust + (y1 - y) / (y1 - y0) * yp; Object.assign(D, { x0, x1, y0, y1, sol, ust, xp, yp, X, Y });
   cx.fillStyle = tema.soluk; cx.textAlign = 'right'; for (const [y, m] of yT) { cizgi([[sol, Y(y)], [sol + xp, Y(y)]], Math.abs(y) < ya / 2 ? tema.eksen : tema.izgara, 1); cx.fillText(m, sol - 8, Y(y) + 4); }
   const xw = g.xAd ? cx.measureText(g.xAd).width : 0; cx.textAlign = 'center'; for (let i = Math.ceil(x0 / xa); i * xa <= x1; i++) { const x = i * xa, m = bicim(x, xa); cizgi([[X(x), ust], [X(x), ust + yp]], i === 0 ? tema.eksen : tema.izgara, 1); const g2 = cx.measureText(m).width / 2; if (X(x) + g2 < h.w - 16 - xw) cx.fillText(m, X(x), h.h - 8); }
   // ust satir: eksen adi ve egri adlari, veriyle cakismaz
@@ -70,7 +71,7 @@ function grafik(h) {
   // adim noktalari: grafikteki butun egrilerde ya hep ya hic
   const hepsi = noktali.every(q => q[2] > 9 && q[0].x.length <= 80);
   for (const [e, r] of noktali) if (hepsi || e.nokta) { cx.fillStyle = r; for (let i = 0; i < e.x.length; i++) { cx.beginPath(); cx.arc(X(e.x[i]), Y(e.y[i]), 3, 0, 7); cx.fill(); } }
-  if (!okuma || okuma.an !== h.an) for (const e of E) if (!e.fonk && !e.duz && !kosu.bitti) { const n = e.x.length - 1; cx.fillStyle = renk(e); cx.beginPath(); cx.arc(X(e.x[n]), Y(e.y[n]), 5, 0, 7); cx.fill(); }
+  if (!okuma || okuma.an !== h.an) for (const e of E) if (!e.fonk && (!e.duz || e.uc) && (!kosu.bitti || e.uc)) { const n = e.x.length - 1; cx.fillStyle = renk(e); cx.beginPath(); cx.arc(X(e.x[n]), Y(e.y[n]), 5, 0, 7); cx.fill(); }
   if (okuma && okuma.an === h.an) oku(h, E, D);
   cx.restore();
 }
