@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>sahte telegram</title>
+<script>
+/* Yalnizca gelistirme: Telegram penceresini taklit eder. ?u=1 kullanici, ?s=8.0 surum, ?r=dark tema */
+(async () => {
+  const q = new URLSearchParams(location.search), surum = q.get('s') || '8.0', olay = {}, D = 'sahteBulut' + (q.get('u') || 1), oku = () => JSON.parse(localStorage.getItem(D) || '{}'), gunluk = [];
+  const at = v => { const [a, b] = v.split('.').map(Number), [c, d] = surum.split('.').map(Number); return c > a || (c === a && d >= b); }, k = ad => (...a) => { gunluk.push([ad, ...a.filter(x => typeof x !== 'function')].join(' ')); };
+  const W = { initData: 'x', initDataUnsafe: { user: { id: +(q.get('u') || 1) } }, version: surum, isVersionAtLeast: at, colorScheme: q.get('r') || 'light', isFullscreen: false, ready: k('ready'), expand: k('expand'), disableVerticalSwipes: k('disableVerticalSwipes'), setHeaderColor: k('header'), setBackgroundColor: k('bg'), setBottomBarColor: k('bottom'),
+    onEvent: (e, f) => (olay[e] ||= []).push(f), HapticFeedback: { impactOccurred: k('titre') }, requestFullscreen() { W.isFullscreen = true; document.documentElement.style.setProperty('--tg-safe-area-inset-top', '32px'); document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', '44px'); (olay.fullscreenChanged || []).forEach(f => f()); }, exitFullscreen() { W.isFullscreen = false; },
+    BackButton: { f: [], onClick(f) { this.f.push(f); }, show: k('geri+'), hide: k('geri-') },
+    CloudStorage: { getKeys: c => setTimeout(() => c(null, Object.keys(oku()))), getItems: (a, c) => setTimeout(() => c(null, Object.fromEntries(a.map(x => [x, oku()[x] ?? ''])))), setItem: (a, v, c) => setTimeout(() => { if (v.length > 4096) return c('VALUE_INVALID'); const d = oku(); d[a] = v; localStorage.setItem(D, JSON.stringify(d)); c(null, true); }), removeItems: (a, c) => setTimeout(() => { const d = oku(); a.forEach(x => delete d[x]); localStorage.setItem(D, JSON.stringify(d)); c(null, true); }) } };
+  const h = await (await fetch('/index.html', { cache: 'reload' })).text(); document.open(); window.Telegram = { WebApp: W }; window.sahte = { olay, gunluk, W }; document.write(h.replace('<head>', '<head><base href="/">')); document.close();
+})();
+</script>

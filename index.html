@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Telegram icinde aciliyorsa onun betigini, digerlerinden once yukle */ if (/[?&]tg\b/.test(location.search) || /tgWebApp/.test(location.hash)) document.write('<script src="https://telegram.org/js/telegram-web-app.js?65"><\/script>');</script>
+<title>sim_101</title>
+<meta name="claude:search" content="A physics and math simulation sandbox that works on a phone. You write short Python-like code and see 2D or 3D scenes and graphs right away, with sliders, single stepping and ready examples. Similar to VPython, GlowScript or Trinket.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#dcd2b7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262931" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="uyg">
+  <header>
+    <button id="menu" class="kare" aria-label="Examples and my simulations"></button>
+    <input id="ad" aria-label="Simulation name" placeholder="Untitled" spellcheck="false" autocomplete="off" maxlength="40">
+    <button id="geri" class="kare" aria-label="Undo"></button><button id="ileri" class="kare" aria-label="Redo"></button><button id="ekle" class="kare" aria-label="Insert code"></button>
+  </header>
+  <main id="ust">
+    <div id="sahne"><canvas id="tuval" aria-label="Simulation view"></canvas><pre id="buyuk" hidden></pre>
+      <div id="bos" hidden><p>Write code below, or start from an example.</p><button id="ornekAc">Browse examples</button></div>
+      <div id="mercek" hidden><b></b><button id="mEkle">Show in view</button><button id="mKapat" class="kare" aria-label="Close picture"></button></div><div id="birakma" hidden></div><div id="kayip" hidden><span></span><button>Remove</button></div>
+      <div id="tuslar"></div><button id="sigdir" hidden>Fit</button></div>
+    <div id="kaylar"></div>
+  </main>
+  <section id="panel">
+    <div id="tutamac" role="separator" aria-label="Resize view and code" aria-orientation="horizontal" tabindex="0"><i></i></div>
+    <div id="kontrol">
+      <button id="oynat" class="kare" aria-label="Play"></button><button id="bas" class="kare" aria-label="Restart"></button><button id="adim" class="kare" aria-label="Step once"></button><button id="son" class="kare" aria-label="Skip to result"></button><button id="hiz" class="kare" aria-label="Speed">1×</button>
+      <output id="zaman"></output>
+      <button id="sCikti" class="kare" aria-label="Values and output" aria-pressed="false"></button>
+    </div>
+    <div id="yardimci" hidden><div id="cetvel" hidden><button id="az" class="kare" aria-label="Decrease"></button><canvas id="cetvelC" aria-label="Drag to change the number"></canvas><button id="cok" class="kare" aria-label="Increase"></button></div><div id="semboller"></div></div>
+    <div id="kod"><div id="yazi"><div id="satirlar" aria-hidden="true"></div><div id="ic"><pre id="renkli" aria-hidden="true"></pre><textarea id="metin" aria-label="Simulation code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea><div id="hata" role="alert" hidden><span></span><button id="duzelt"></button></div><div id="hedef" hidden></div></div><div id="resimler"></div></div></div>
+    <div id="cikti" hidden><dl id="degerler"></dl><pre id="satirCikti"></pre></div>
+  </section>
+</div>
+<div id="ipucu" hidden><span></span><button class="kare" aria-label="Got it"></button></div>
+<div id="tasinan" hidden></div>
+<div id="perde" hidden></div>
+<aside id="cekmece" role="dialog" aria-modal="true" hidden></aside>
+<p id="bildirim" role="status" hidden></p>
+<script src="js/dil.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/ornekler.js"></script>
+<script src="js/cizim.js"></script>
+<script src="js/goc.js"></script>
+<script src="js/bulut.js"></script>
+<script src="js/telegram.js"></script>
+<script src="js/arayuz.js"></script>
+</body>
+</html>
